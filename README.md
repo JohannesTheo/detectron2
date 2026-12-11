@@ -1,3 +1,9 @@
+> [!NOTE]
+> **Fork notice (`robust-detection-baselines`):** Based on upstream Detectron2 (`120de07c`).
+> - `setup.py`: defaults to a pure-Python install (skips `detectron2._C` and build-time `torch` import) for isolated `uv`/`pip` installs. Set `BUILD_DETECTRON2_EXT=1` (with `--no-build-isolation`) to compile C++/CUDA extensions.
+
+---
+
 <img src=".github/Detectron2-Logo-Horz.svg" width="300" >
 
 Detectron2 is Facebook AI Research's next generation library

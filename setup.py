@@ -7,11 +7,6 @@ import shutil
 from os import path
 from setuptools import find_packages, setup
 from typing import List
-import torch
-from torch.utils.cpp_extension import CUDA_HOME, CppExtension, CUDAExtension
-
-torch_ver = [int(x) for x in torch.__version__.split(".")[:2]]
-assert torch_ver >= [1, 8], "Requires PyTorch >= 1.8"
 
 
 def get_version():
@@ -38,13 +33,17 @@ def get_version():
 
 
 def get_extensions():
+    import torch
+    from torch.utils.cpp_extension import CUDA_HOME, CppExtension, CUDAExtension, ROCM_HOME
+
+    torch_ver = [int(x) for x in torch.__version__.split(".")[:2]]
+    assert torch_ver >= [1, 8], "Requires PyTorch >= 1.8"
+
     this_dir = path.dirname(path.abspath(__file__))
     extensions_dir = path.join(this_dir, "detectron2", "layers", "csrc")
 
     main_source = path.join(extensions_dir, "vision.cpp")
     sources = glob.glob(path.join(extensions_dir, "**", "*.cpp"))
-
-    from torch.utils.cpp_extension import ROCM_HOME
 
     is_rocm_pytorch = (
         True if ((torch.version.hip is not None) and (ROCM_HOME is not None)) else False
@@ -148,6 +147,15 @@ PROJECTS = {
     "detectron2.projects.panoptic_deeplab": "projects/Panoptic-DeepLab/panoptic_deeplab",
 }
 
+ext_kwargs = {}
+if os.getenv("BUILD_DETECTRON2_EXT", "0") == "1":
+    import torch
+
+    ext_kwargs = {
+        "ext_modules": get_extensions(),
+        "cmdclass": {"build_ext": torch.utils.cpp_extension.BuildExtension},
+    }
+
 setup(
     name="detectron2",
     version=get_version(),
@@ -214,6 +222,5 @@ setup(
             "black==22.3.0",
         ],
     },
-    ext_modules=get_extensions(),
-    cmdclass={"build_ext": torch.utils.cpp_extension.BuildExtension},
+    **ext_kwargs,
 )
